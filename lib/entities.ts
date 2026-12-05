@@ -17,26 +17,22 @@ const VERDICTS: Entity["verdict"][] = ["info", "caution", "risky"];
 
 function checkPhone(raw: string): Entity {
   const value = raw.trim();
-  const notes: string[] = [];
-  let level = 1;
-  if (/^\+(?!91)/.test(value)) {
-    level = 2;
-    notes.push("This is a foreign number. Genuine Indian companies hiring in India use Indian numbers.");
-  } else {
-    notes.push("This is a personal mobile number, not an office line. Real recruiters also have a company email.");
-  }
-  notes.push("No public list can prove a number is safe. Use the buttons to look for scam reports.");
-  return { kind: "phone", value, verdict: VERDICTS[level], notes };
+  return {
+    kind: "phone",
+    value,
+    verdict: "info",
+    notes: ["A phone number alone cannot confirm who sent this message. Search for independent reports and verify through the company’s official site."],
+  };
 }
 
 function checkUpi(raw: string): Entity {
   return {
     kind: "upi",
     value: raw,
-    verdict: "risky",
+    verdict: "info",
     notes: [
-      "You are being asked to pay to a UPI ID. Companies do not collect job or training fees on a UPI ID sent over chat.",
-      "Never pay to get a job or internship.",
+      "This is a UPI address. Its presence alone does not show that you were asked to pay.",
+      "If the sender requests a job or training fee, do not pay it.",
     ],
   };
 }
@@ -51,7 +47,7 @@ function checkEmail(raw: string): Entity {
   }
   if (BAD_TLD.test(domain)) {
     level = 1;
-    notes.push("This email ends in a cheap domain type that scammers often use.");
+    notes.push("This email uses an uncommon domain ending. Check that it matches the company’s official website.");
   }
   if (notes.length === 0) notes.push("Check that this email domain matches the company's real website.");
   return { kind: "email", value: raw, verdict: VERDICTS[level], notes };
@@ -84,7 +80,7 @@ function checkLink(raw: string): Entity {
   }
   if (BAD_TLD.test(host)) {
     set(1);
-    notes.push("This website ends in a cheap domain type that scammers often use.");
+    notes.push("This website uses an uncommon domain ending. That alone does not show it is fake; verify it independently.");
   }
   if (/(gov|nic)/.test(host) && !/\.(gov|nic)\.in$/.test(host)) {
     set(2);

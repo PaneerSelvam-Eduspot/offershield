@@ -45,9 +45,9 @@ interface Result {
 }
 
 const VERDICT: Record<Level, { label: string; box: string }> = {
-  high: { label: "🔴 High risk: this is very likely a scam", box: "bg-red-50 border-red-300 text-red-900" },
-  suspicious: { label: "🟠 Suspicious: be careful", box: "bg-orange-50 border-orange-300 text-orange-900" },
-  ok: { label: "🟢 No clear red flags, but still verify", box: "bg-green-50 border-green-300 text-green-900" },
+  high: { label: "High risk", box: "bg-rose-50 border-rose-200 text-rose-950" },
+  suspicious: { label: "Needs a closer look", box: "bg-amber-50 border-amber-200 text-amber-950" },
+  ok: { label: "No clear warning signs", box: "bg-emerald-50 border-emerald-200 text-emerald-950" },
 };
 
 const EXAMPLE =
@@ -111,30 +111,36 @@ export default function Home() {
     const checks = result?.checks ?? [];
 
   return (
-    <div className="min-h-screen bg-indigo-50 text-slate-900">
-      <header className="sticky top-0 z-10 bg-indigo-700 text-white shadow">
-        <div className="mx-auto flex max-w-xl items-center justify-between px-4 py-3">
-          <span className="text-xl font-bold">🛡️ OfferShield</span>
-          <a href="tel:1930" className="rounded-full bg-red-600 px-3 py-1.5 text-sm font-semibold text-white">
-            🆘 Paid? Call 1930
+    <div className="min-h-screen bg-[#f6f7f9] pb-24 text-slate-900">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-3">
+          <button onClick={() => go("check")} className="flex items-center gap-2 text-lg font-bold tracking-tight">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-700 text-sm text-white">O</span> OfferShield
+          </button>
+          <a href="tel:1930" className="rounded-full bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800">
+            Paid already? Call 1930
           </a>
         </div>
       </header>
 
-      <main className="mx-auto max-w-xl px-4 pb-28 pt-5">
+      <main className="mx-auto max-w-3xl px-5 pb-8 pt-8">
         {tab === "check" && (
           <section>
-            <h1 className="text-2xl font-bold">Is this offer real?</h1>
+            <p className="text-sm font-semibold uppercase tracking-wider text-indigo-700">Job offer check</p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">Check before you trust an offer</h1>
             <p className="mt-1 text-slate-600">
-              Paste a job or internship message, a phone number, a link or a UPI ID. We check it before you pay anything.
+              Paste the message or add a screenshot. We’ll point out specific warning signs and what to verify.
             </p>
 
+            <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <label htmlFor="offer-message" className="mb-2 block text-sm font-semibold">Offer message</label>
             <textarea
+              id="offer-message"
               value={text}
               onChange={(e) => setText(e.target.value)}
               rows={7}
               placeholder="Paste the message, email or WhatsApp text here..."
-              className="mt-4 w-full rounded-xl border border-slate-300 bg-white p-3 text-base text-slate-900"
+              className="w-full rounded-xl border border-slate-300 bg-white p-3 text-base text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             />
 
             <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
@@ -165,22 +171,20 @@ export default function Home() {
             </button>
 
             {error && <p className="mt-3 rounded-lg bg-red-50 p-3 text-red-800">{error}</p>}
+            </div>
+            <p className="mt-4 text-center text-xs text-slate-500">We look for common job scam patterns in your message.</p>
           </section>
         )}
 
         {tab === "result" && result && (
           <section>
             <div className={`rounded-2xl border p-5 ${VERDICT[result.level].box}`}>
-              <p className="text-2xl font-bold leading-snug">{VERDICT[result.level].label}</p>
-              {result.summary && <p className="mt-2 text-lg">{result.summary}</p>}
-              {!result.aiAvailable && (
-                <p className="mt-2 text-sm">
-                  AI explanation is unavailable right now. This result is from our scam-pattern checks.
-                </p>
-              )}
+              <p className="text-xs font-bold uppercase tracking-wider">Offer check</p>
+              <p className="mt-1 text-2xl font-bold leading-snug">{VERDICT[result.level].label}</p>
+              {result.summary && <p className="mt-2 max-w-2xl text-base leading-relaxed">{result.summary}</p>}
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-slate-200 p-1 text-sm font-semibold">
+            <div className="mt-5 flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 text-sm font-semibold">
               {(
                 [
                   ["flags", `Red flags (${allFlags.length})`],
@@ -191,7 +195,7 @@ export default function Home() {
                 <button
                   key={id}
                   onClick={() => setSection(id)}
-                  className={`rounded-lg px-2 py-2 ${section === id ? "bg-indigo-600 text-white shadow" : "text-slate-600"}`}
+                  className={`min-w-fit flex-1 rounded-lg px-3 py-2.5 ${section === id ? "bg-indigo-700 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
                 >
                   {label}
                 </button>
@@ -393,7 +397,7 @@ export default function Home() {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-xl grid-cols-3">
+        <div className="mx-auto grid max-w-3xl grid-cols-3 px-3">
           {(
             [
               ["check", "🔍", "Check"],

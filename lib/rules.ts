@@ -30,6 +30,14 @@ const match = (re: RegExp) => (text: string) => {
 
 const RULES: Rule[] = [
   {
+    id: "upi-job-payment",
+    severity: "high",
+    weight: 40,
+    title: "They ask you to pay for the job",
+    why: "A job or internship should not require a fee. Do not send money to a UPI address.",
+    test: match(/(pay|send|transfer)\s+(the\s+)?(fee|money|amount|rs\.?\s*\d+|inr\s*\d+)[^\n]{0,80}@(?:oksbi|okhdfcbank|okicici|okaxis|ybl|ibl|axl|paytm|apl|upi|sbi|icici|hdfcbank|axisbank)\b|(?:fee|registration|training|security)\s+(?:is\s+)?(?:payable|pay)\s+(?:to\s+)?[\w.+-]+@(?:oksbi|okhdfcbank|okicici|okaxis|ybl|ibl|axl|paytm|apl|upi|sbi|icici|hdfcbank|axisbank)\b/i),
+  },
+  {
     id: "pay-to-train",
     severity: "high",
     weight: 40,
@@ -63,7 +71,7 @@ const RULES: Rule[] = [
     weight: 20,
     title: "'Selected' without a real interview",
     why: "Genuine offers follow an application and an interview or test. Being picked out of nowhere is a hook.",
-    test: match(/(you\s+(are|have\s+been|r)\s+(selected|shortlisted)|congratulations)/i),
+    test: match(/you\s+(are|have\s+been|r)\s+(selected|shortlisted)/i),
   },
   {
     id: "gpa-excuse",
