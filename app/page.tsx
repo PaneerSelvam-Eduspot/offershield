@@ -10,6 +10,29 @@ interface Flag {
   evidence?: string;
 }
 
+interface Check {
+  kind: "phone" | "link" | "email" | "upi";
+  value: string;
+  verdict: "risky" | "caution" | "info";
+  notes: string[];
+}
+
+function checkLinks(c: Check): { label: string; href: string }[] {
+  const s = (t: string) => "https://www.google.com/search?q=" + encodeURIComponent(t);
+  if (c.kind === "phone")
+    return [
+      { label: "Search scam reports", href: s(`"${c.value}" scam OR fraud`) },
+      { label: "Report on Sanchar Saathi", href: "https://sancharsaathi.gov.in/" },
+    ];
+  if (c.kind === "link")
+    return [
+      { label: "Search scam reports", href: s(`${c.value} scam OR fake`) },
+      { label: "Check website age", href: "https://lookup.icann.org/" },
+    ];
+  if (c.kind === "email") return [{ label: "Search scam reports", href: s(`"${c.value}" scam OR fake`) }];
+  return [{ label: "Report fraud", href: "https://cybercrime.gov.in/" }];
+}
+
 interface Result {
   level: Level;
   summary: string | null;
@@ -18,6 +41,7 @@ interface Result {
   questionsToAsk: string[];
   nextSteps: string[];
   aiAvailable: boolean;
+  checks?: Check[];
 }
 
 const VERDICT: Record<Level, { label: string; box: string }> = {
@@ -27,7 +51,7 @@ const VERDICT: Record<Level, { label: string; box: string }> = {
 };
 
 const EXAMPLE =
-  "Congratulations! You are selected for internship. Stipend 15000-20000. Government supported program, top MNC professionals teach. Original price 20000 but you got scholarship. First month paid training Rs 4500. Onsite but contact on WhatsApp.";
+  "Congratulations! You are selected for internship. Stipend 15000-20000. Government supported program, top MNC professionals teach. Original price 20000 but you got scholarship. First month paid training Rs 4500.Onsite but contact on WhatsApp. HR: +91 98765 43210, apply at sunrise-careers.xyz, pay to sunrise@okaxis.";
 
 export default function Home() {
   const [text, setText] = useState("");
@@ -131,6 +155,39 @@ export default function Home() {
                       <p className="font-semibold">⚠️ {f.title}</p>
                       <p className="text-slate-700">{f.why}</p>
                       {f.evidence && <p className="mt-1 text-sm text-slate-500">Found in your text: “{f.evidence}”</p>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {result.checks && result.checks.length > 0 && (
+              <div>
+                <h2 className="text-lg font-bold">Numbers and links we found</h2>
+                <ul className="mt-2 space-y-2">
+                  {result.checks.map((c, i) => (
+                    <li key={i} className="rounded-lg border border-slate-200 p-3">
+                      <p className="break-all font-semibold">
+                        {c.verdict === "risky" ? "🔴" : c.verdict === "caution" ? "🟠" : "🔎"} {c.value}
+                      </p>
+                      <ul className="mt-1 list-disc pl-5 text-slate-700">
+                        {c.notes.map((n, j) => (
+                          <li key={j}>{n}</li>
+                        ))}
+                      </ul>
+                      <div className="mt-2 flex flex-wrap gap-2 text-sm">
+                        {checkLinks(c).map((l) => (
+                          <a
+                            key={l.href}
+                            href={l.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded-lg bg-slate-900 px-3 py-2 text-white"
+                          >
+                            {l.label}
+                          </a>
+                        ))}
+                      </div>
                     </li>
                   ))}
                 </ul>

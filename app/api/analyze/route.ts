@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI, Part } from "@google/generative-ai";
 import { runRules } from "@/lib/rules";
+import { extractEntities } from "@/lib/entities";
 
 const MODEL = "gemini-3.5-flash-lite";
 
@@ -51,8 +52,11 @@ export async function POST(req: Request) {
   const text = String(body.text ?? "").slice(0, 5000);
   const image = body.image;
 
-  if (!text.trim() && !image) {
-    return NextResponse.json({ error: "Please paste the message or upload a screenshot." }, { status: 400 });
+ if (!image && text.trim().split(/\s+/).length < 6 && extractEntities(text).length === 0) {
+    return NextResponse.json(
+      { error: "That's too short for me to check. Please paste the full message they sent you, or upload a screenshot." },
+      { status: 400 }
+    );
   }
 
   let ai: AiResult | null = null;
@@ -72,12 +76,14 @@ export async function POST(req: Request) {
 
   // Rules run on typed text plus anything Gemini read from the image
   const rules = runRules(`${text}\n${ai?.extractedText ?? ""}`);
+  const entities = extractEntities(`${text}\n${ai?.extractedText ?? ""}`);
 
   // Final verdict = the more cautious of rules and AI
   const aiLevel: Level = ai?.level && ai.level in RANK ? ai.level : "ok";
   // The AI alone can raise "suspicious", but "high" needs at least one rule flag as evidence
   const aiCapped: Level = aiLevel === "high" && rules.flags.length === 0 ? "suspicious" : aiLevel;
-  const level: Level = RANK[aiCapped] > RANK[rules.level] ? aiCapped : rules.level;
+  const base: Level = RANK[aiCapped] > RANK[rules.level] ? aiCapped : rules.level;
+  const level: Level = base === "ok" && entities.some((e) => e.verdict === "risky") ? "suspicious" : base;
 
   if (!ai && rules.flags.length === 0 && image && !text.trim()) {
     return NextResponse.json({ error: "Could not read the image. Please paste the text instead." }, { status: 502 });
@@ -92,5 +98,6 @@ export async function POST(req: Request) {
     questionsToAsk: ai?.questionsToAsk ?? [],
     nextSteps: ai?.nextSteps ?? [],
     aiAvailable: ai !== null,
+    checks: entities,
   });
 }
