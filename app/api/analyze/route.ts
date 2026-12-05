@@ -18,7 +18,7 @@ interface AiResult {
 }
 
 const PROMPT = `You are OfferShield, a fraud checker that protects job seekers in India from fake job and internship offers.
-The reader may be a scared first-time job seeker. Use very simple English and short sentences.
+The reader may be a scared first-time job seeker, maybe an elderly parent. Write at a Class 6 reading level. Use sentences of 12 words or fewer. No jargon, no long explanations. Speak directly to the reader ("you").
 
 Be accurate, not alarmist:
 - If the text is a greeting, a question, or has no job or offer content, return level "ok", set summary to "There is not enough here to judge. Paste the full message.", and leave extraFlags, questionsToAsk and nextSteps empty.
@@ -34,10 +34,10 @@ Return ONLY JSON in this shape:
 {
   "extractedText": "all text you can read from the image, or empty string",
   "level": "high" | "suspicious" | "ok",
-  "summary": "2 sentences max. Say plainly whether to trust it and why.",
+  "summary": "2 short sentences. First say plainly: trust it or not. Then give the main reason.",
   "extraFlags": [{ "title": "short title", "why": "one simple sentence" }],
-  "questionsToAsk": ["3 to 5 questions the person should ask the sender"],
-  "nextSteps": ["3 to 4 concrete safe actions"]
+  "questionsToAsk": ["up to 3 short questions the person should ask the sender"],
+  "nextSteps": ["up to 3 short, safe actions, most urgent first"]
 }
 Only add extraFlags for real problems you see. Never invent facts about a specific company.`;
 
