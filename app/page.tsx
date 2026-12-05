@@ -35,6 +35,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
+  const [company, setCompany] = useState("");
 
   function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -155,11 +156,66 @@ export default function Home() {
             )}
 
             <div className="rounded-lg bg-slate-100 p-4">
-              <h2 className="text-lg font-bold">Verify and report</h2>
+              <h2 className="text-lg font-bold">Before you pay anything, get this in writing</h2>
               <ul className="mt-2 list-disc space-y-1 pl-5">
-                <li>Check the company on the MCA website and find its office on Google Maps.</li>
-                <li>Real internships are listed on official portals, never behind a fee.</li>
-                <li>Already paid? Call <b>1930</b> now or report at <b>cybercrime.gov.in</b>.</li>
+                <li>A signed offer letter with the stipend amount, payment date, work hours and duration.</li>
+                <li>Refund terms for any fee. A genuine employer charges no fee at all.</li>
+                <li>A company email like name@company.com, not Gmail or WhatsApp only.</li>
+                <li>Search the company name with the words <b>scam</b> or <b>complaints</b> on Google.</li>
+                <li>Check the company name, status and registered address on the MCA website. The address should match the office they gave you.</li>
+                <li>Visit the office in person, with someone you trust, before you pay.</li>
+              </ul>
+              <p className="mt-2 text-sm text-slate-600">
+                 A PAN, CIN, website or LinkedIn page is not proof. Scammers copy these from real companies.
+              </p>
+              <div className="mt-3">
+                <label className="block text-sm font-semibold">Check the company online</label>
+                <input
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  placeholder="Type the company name"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-slate-900"
+                />
+                {company.trim() && (
+                  <div className="mt-2 flex flex-wrap gap-2 text-sm">
+                    <a
+                      href={`https://www.google.com/search?q=${encodeURIComponent(company.trim() + " scam complaints")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg bg-slate-900 px-3 py-2 text-white"
+                    >
+                      Search scam reports
+                    </a>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(company.trim() + " office")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg bg-slate-900 px-3 py-2 text-white"
+                    >
+                      See office on Maps
+                    </a>
+                    <a
+                      href={`https://www.google.com/search?q=${encodeURIComponent(company.trim() + " internship reviews")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg bg-slate-900 px-3 py-2 text-white"
+                    >
+                      Read reviews
+                    </a>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950">
+              <h2 className="text-lg font-bold">Already paid or shared your details?</h2>
+              <ul className="mt-2 list-disc space-y-1 pl-5">
+                <li>Call <b>1930</b> now. Reporting quickly gives the best chance of stopping the money.</li>
+                <li>Also report at <b>cybercrime.gov.in</b>.</li>
+                <li>Tell your bank right away and ask them to block or dispute the payment.</li>
+                <li>Keep screenshots, receipts, chats and phone numbers as proof.</li>
+                <li>Do not pay more to "get your money back". That is a second scam.</li>
+                <li>Tell a family member or friend. You are not alone, and this happens to many people.</li>
               </ul>
             </div>
           </section>

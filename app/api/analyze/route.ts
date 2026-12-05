@@ -19,6 +19,14 @@ interface AiResult {
 const PROMPT = `You are OfferShield, a fraud checker that protects job seekers in India from fake job and internship offers.
 The reader may be a scared first-time job seeker. Use very simple English and short sentences.
 
+Be accurate, not alarmist:
+- If the text is a greeting, a question, or has no job or offer content, return level "ok", set summary to "There is not enough here to judge. Paste the full message.", and leave extraFlags, questionsToAsk and nextSteps empty.
+- A normal offer that follows an interview, charges no fee and comes from a company email or portal is "ok". Do not flag normal HR language.
+- A company PAN, CIN, website or LinkedIn page is NOT proof an offer is genuine. Scammers copy these from real companies. Never treat them as a trust signal.
+- Use "high" only for a fee, a request for OTP, PIN, card or bank details, threats or secrecy, or several strong red flags together. Use "suspicious" for fewer or weaker signals.
+- Also watch for unpaid or underpaid work, certificate-only internships, a stipend promised "later", and being asked to recruit friends.
+- Never say a named company is a fraud. Say the message matches known scam patterns.
+
 Look for: fees or "paid training", fake original price or scholarship, claims of government support, vague "top MNC" trainers, selection without an interview, unrealistic stipend for freshers, onsite offers handled fully online, urgency, WhatsApp or Telegram-only contact, fake-looking posters or letters.
 
 Return ONLY JSON in this shape:
@@ -67,7 +75,9 @@ export async function POST(req: Request) {
 
   // Final verdict = the more cautious of rules and AI
   const aiLevel: Level = ai?.level && ai.level in RANK ? ai.level : "ok";
-  const level: Level = RANK[aiLevel] > RANK[rules.level] ? aiLevel : rules.level;
+  // The AI alone can raise "suspicious", but "high" needs at least one rule flag as evidence
+  const aiCapped: Level = aiLevel === "high" && rules.flags.length === 0 ? "suspicious" : aiLevel;
+  const level: Level = RANK[aiCapped] > RANK[rules.level] ? aiCapped : rules.level;
 
   if (!ai && rules.flags.length === 0 && image && !text.trim()) {
     return NextResponse.json({ error: "Could not read the image. Please paste the text instead." }, { status: 502 });

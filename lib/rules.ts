@@ -115,7 +115,57 @@ const RULES: Rule[] = [
         ? "onsite + online contact"
         : null,
   },
+  {
+    id: "bad-company-id",
+    severity: "medium",
+    weight: 25,
+    title: "The company ID they sent does not add up",
+    why: "A Pvt Ltd company's PAN has the letter C as its 4th character, and a CIN is exactly 21 characters in a fixed pattern. Fake documents often get this wrong.",
+    test: (t) => {
+      const up = t.toUpperCase();
+      const cin = up.match(/\bCIN\b\s*(?:NO\.?|NUMBER)?\s*[:\-]?\s*([A-Z0-9]{10,25})/);
+      if (cin && !/^[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}$/.test(cin[1])) return `CIN ${cin[1]}`;
+      const pan = up.match(/\bPAN\b\s*(?:NO\.?|NUMBER)?\s*[:\-]?\s*([A-Z]{5}\d{4}[A-Z])\b/);
+      if (pan && pan[1][3] !== "C" && /\b(PVT|PRIVATE|LIMITED|LTD)\b/.test(up)) return `PAN ${pan[1]}`;
+      return null;
+    }
+   },
+    {
+    id: "free-labour",
+    severity: "medium",
+    weight: 20,
+    title: "Looks like free or underpaid work",
+    why: "Some fake internships take a fee, then give real work with no pay, only a certificate, or a stipend 'later'. Ask for the stipend amount, payment date and work hours in a signed offer letter first.",
+    test: match(
+      /(unpaid|no\s+stipend|certificate\s+only|stipend\s+(will\s+be\s+)?(given|paid|credited)\s+after|refer(ral)?\s*(and|&)\s*earn|bring\s+(your\s+)?friends|performance[\s-]based\s+(stipend|pay|salary))/i
+    ),
+  },
+    {
+    id: "asks-secret-codes",
+    severity: "high",
+    weight: 35,
+    title: "Asks for codes, PINs or card details",
+    why: "No employer needs your OTP, UPI PIN, CVV, card number or remote access to your phone. These only let scammers take your money.",
+    test: match(/(\botp\b|upi\s*pin|\bcvv\b|card\s+(number|details)|net\s*banking|screen\s*share|anydesk|teamviewer)/i),
+  },
+  {
+    id: "asks-documents",
+    severity: "medium",
+    weight: 15,
+    title: "Asks for your ID or bank details early",
+    why: "Genuine companies ask for Aadhaar, PAN or bank details only after you have a signed offer letter and you have verified them. Never before.",
+    test: match(/(aadhaar|aadhar|pan\s+card|bank\s+(account\s+)?(details|number)|send\s+(your\s+)?(documents|certificates))/i),
+  },
+  {
+    id: "secrecy-threat",
+    severity: "high",
+    weight: 30,
+    title: "Tells you to keep it secret or pressures you",
+    why: "Scammers isolate you so nobody can warn you. A real employer never says 'don't tell anyone' or threatens to cancel your offer or take legal action.",
+    test: match(/(don'?t\s+(tell|share|inform|discuss)|do\s+not\s+(tell|share|inform|discuss)|keep\s+(it|this)\s+secret|offer\s+(will\s+be\s+)?(cancel|withdraw|revok)\w*|legal\s+action)/i),
+  },
 ];
+
 
 export function runRules(text: string): RuleResult {
   const flags: Flag[] = [];
